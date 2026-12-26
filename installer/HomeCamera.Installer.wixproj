@@ -1,0 +1,21 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <OutputName>HomeCamera-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Cultures>pt-BR</Cultures>
+    <AppFolder>$(MSBuildProjectDirectory)\obj\app\</AppFolder>
+    <DefineConstants>AppVersion=$(Version);AppFolder=$(AppFolder)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <!-- Leva o .NET junto, para o app funcionar em PCs que não o têm. -->
+  <Target Name="PublishApp" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(AppFolder)" />
+    <Exec Command="dotnet publish &quot;..\src\HomeCamera.App\HomeCamera.App.csproj&quot; -c Release -r win-x64 --self-contained -p:DebugType=none -o &quot;$(AppFolder.TrimEnd('\'))&quot;" />
+  </Target>
+
+</Project>

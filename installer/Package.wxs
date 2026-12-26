@@ -1,0 +1,56 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- O UpgradeCode identifica o app entre as versões e nunca pode mudar: é ele que faz a nova substituir a antiga. -->
+  <Package Name="Home Camera" Manufacturer="ryan-ofc" Version="$(AppVersion)" Language="1046" Codepage="1252"
+           UpgradeCode="D47E1321-71A6-4C91-B36F-E1920ED047B6" Scope="perMachine">
+
+    <SummaryInformation Description="Instalador do Home Camera" />
+    <MajorUpgrade DowngradeErrorMessage="Já existe uma versão mais nova do Home Camera neste computador." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Property Id="OSBUILDNUMBER">
+      <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR OSBUILDNUMBER &gt;= 14393" Message="O Home Camera precisa do Windows 10 ou 11." />
+
+    <Icon Id="HomeCamera.exe" SourceFile="$(AppFolder)HomeCamera.exe" />
+    <Property Id="ARPPRODUCTICON" Value="HomeCamera.exe" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Home Camera" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="App" Directory="INSTALLFOLDER">
+      <Component>
+        <File Id="AppExe" Source="$(AppFolder)HomeCamera.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Home Camera"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="HomeCamera.exe" />
+          <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Home Camera"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="HomeCamera.exe" />
+        </File>
+      </Component>
+      <Files Include="$(AppFolder)**">
+        <Exclude Files="$(AppFolder)HomeCamera.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <Feature Id="Main" Title="Home Camera">
+      <ComponentGroupRef Id="App" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="dialog.bmp" />
+
+    <!-- Na última tela, a opção de já abrir o app. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Abrir o Home Camera" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="OpenApp" FileRef="AppExe" ExeCommand="" Return="asyncNoWait" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenApp"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+
+</Wix>

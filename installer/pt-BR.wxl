@@ -1,0 +1,6 @@
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="pt-BR">
+
+  <!-- O texto original não cabe na tela. -->
+  <String Id="InstallDirDlgDescription" Value="Escolha a pasta onde o app vai ser instalado." />
+
+</WixLocalization>

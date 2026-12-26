@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HomeCamera.App/HomeCamera.App.csproj" />
+    <Project Path="src/HomeCamera.Core/HomeCamera.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HomeCamera.Tests/HomeCamera.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,10 +1,12 @@
 # Home Camera
 
-Aplicativo gratuito e de código aberto para ver suas câmeras de segurança no Windows, direto pela rede local, sem nuvem e sem conta.
+Aplicativo gratuito e de código aberto para ver suas câmeras de segurança no Windows e no Android, direto pela rede local, sem nuvem e sem conta.
 
-*Free, open source Windows app to watch your IP cameras (ONVIF/RTSP) over the local network. No cloud, no account. The interface is in Portuguese; contributions with translations are welcome.*
+*Free, open source Windows and Android app to watch your IP cameras (ONVIF/RTSP) over the local network. No cloud, no account. The interface is in Portuguese; contributions with translations are welcome.*
 
 ## O que ele faz
+
+Os recursos abaixo são os do Windows. O app do Android faz quase tudo igual; as diferenças estão em [No Android](#no-android).
 
 - Mostra todas as câmeras ao vivo em uma grade.
 - Tira fotos do vídeo, salvas em `C:\Users\<você>\Home Camera`. Não ficam em Imagens porque a proteção contra ransomware do Windows pode impedir o app de gravar lá. A foto sai na hora, na qualidade do vídeo que está na tela: para mais detalhe, mude para a máxima antes.
@@ -22,11 +24,17 @@ Aplicativo gratuito e de código aberto para ver suas câmeras de segurança no 
 
 ## Instalar
 
+### Windows
+
 Baixe o arquivo `HomeCamera-<versão>-x64.msi` e abra. Funciona no Windows 10 e 11 de 64 bits e já traz tudo o que o app precisa, inclusive o .NET. O Windows pede permissão de administrador e, como o instalador ainda não tem assinatura digital, pode mostrar um aviso de aplicativo desconhecido.
 
 Uma versão nova substitui a antiga e mantém as câmeras. Ao desinstalar, a lista de câmeras, as senhas, as fotos e os vídeos ficam no computador. Para apagar também as senhas, remova as câmeras no app antes de desinstalar.
 
 As edições N do Windows precisam do Media Feature Pack, gratuito, da Microsoft, para gravar vídeos e abrir som em AAC.
+
+### Android
+
+Precisa do Android 8 ou mais novo, em um celular de 64 bits. Ainda não há um APK publicado: por enquanto é preciso [compilar](#compilar) o app e copiar o APK para o celular. Ao abrir o arquivo, o Android pede para liberar a instalação de apps dessa origem.
 
 ## Como usar
 
@@ -38,7 +46,19 @@ Se a câmera não aparecer, use **Adicionar câmera** e informe o IP e a porta O
 
 A porta ONVIF costuma ser `8899` (câmeras dos apps XMEye e iCSee), `80` ou `8000`. O usuário e a senha são os da própria câmera, que podem ser diferentes dos da conta no aplicativo do celular.
 
+### No Android
+
+O celular precisa estar no Wi-Fi da mesma rede das câmeras ou ligado a ela por uma VPN. O cadastro é separado do Windows: adicione as câmeras de novo, pelos mesmos passos.
+
+- O painel mostra as câmeras na qualidade mínima, uma embaixo da outra ou, com o celular deitado, em duas colunas.
+- Toque em uma câmera para abri-la na tela toda, na qualidade máxima. Lá ficam os botões de foto, gravação, ouvir, falar, qualidade e as setas. Toque no vídeo para esconder ou mostrar os botões.
+- As fotos e os vídeos vão para a galeria, em `Pictures/Home Camera` e `Movies/Home Camera`.
+- Em **Dispositivos**, toque em uma câmera para abrir, configurar, reiniciar, remover e escolher se ela aparece no painel.
+- A gravação só continua com a câmera aberta na tela. Ao voltar para o painel ou sair do app, ela para e o que foi gravado fica salvo.
+
 ### Painel Dispositivos
+
+Esta parte é do app do Windows.
 
 | Sinal | Significado |
 |---|---|
@@ -69,9 +89,11 @@ Use uma VPN que leve a rede da casa até você, como o [Tailscale](https://tails
 | A resposta não é ONVIF | A porta: tente `8899`, `80` ou `8000` |
 | Não foi possível abrir o vídeo | Se o RTSP está ligado na câmera. No modo URL, também o caminho, o usuário e a senha |
 
-Se aparecer um erro inesperado, os detalhes ficam em `%APPDATA%\HomeCamera\erros.txt`. O app tira as senhas dos endereços antes de gravar, mas confira o conteúdo antes de enviar a alguém: ele pode citar o IP da câmera.
+No Windows, se aparecer um erro inesperado, os detalhes ficam em `%APPDATA%\HomeCamera\erros.txt`. O app tira as senhas dos endereços antes de gravar, mas confira o conteúdo antes de enviar a alguém: ele pode citar o IP da câmera.
 
 ## Compilar
+
+### Windows
 
 Precisa do Windows 10 ou 11 de 64 bits e do [SDK do .NET 10](https://dotnet.microsoft.com/download). No Visual Studio, use a versão 2026 e abra `HomeCamera.slnx`.
 
@@ -95,18 +117,39 @@ dotnet build installer -c Release
 
 Ele é feito com o [WiX Toolset 5](https://wixtoolset.org), baixado sozinho na primeira vez. A versão do app e do instalador fica em `Directory.Build.props`; aumente-a a cada publicação, senão a versão nova não substitui a antiga.
 
+### Android
+
+Além do SDK do .NET 10, precisa do SDK do Android, do JDK 21 e dos componentes do .NET MAUI, que juntos ocupam alguns GB:
+
+```bash
+dotnet workload install maui-android
+```
+
+O projeto não faz parte do `HomeCamera.slnx`, para quem só quer o app do Windows não precisar instalar nada disso. Para gerar o APK:
+
+```bash
+dotnet build src/HomeCamera.Mobile -c Release
+```
+
+Ele fica em `src/HomeCamera.Mobile/bin/Release/net10.0-android`, no arquivo que termina em `-Signed.apk`. Se o SDK do Android ou o JDK não forem achados, informe as pastas com `-p:AndroidSdkDirectory=` e `-p:JavaSdkDirectory=`.
+
+A assinatura é a de desenvolvimento, que muda de um computador para outro. O Android só atualiza um app com a mesma assinatura, então um APK compilado em outro computador exige desinstalar o anterior, o que apaga as câmeras cadastradas no celular.
+
+A versão fica em `HomeCamera.Mobile.csproj`; aumente também o `ApplicationVersion`.
+
 ## Estrutura
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/HomeCamera.Core` | Cadastro, senhas, ONVIF e busca na rede. Não depende da interface |
-| `src/HomeCamera.App` | Interface WPF e leitura do vídeo |
+| `src/HomeCamera.Core` | Cadastro, senhas, ONVIF, busca na rede, RTSP e som. Usado pelos dois apps, não depende da interface |
+| `src/HomeCamera.App` | App do Windows: interface WPF e leitura do vídeo |
+| `src/HomeCamera.Mobile` | App do Android, em .NET MAUI |
 | `tests/HomeCamera.Tests` | Testes do Core |
 | `installer` | Instalador MSI |
 
 ## Segurança
 
-- A lista de câmeras fica em `%APPDATA%\HomeCamera\cameras.json`, sem senhas.
+- No Windows, a lista de câmeras fica em `%APPDATA%\HomeCamera\cameras.json`, sem senhas. No Android, ela fica na área privada do app, e as senhas ficam separadas, criptografadas com uma chave do próprio aparelho. Nada disso entra no backup do Android.
 - O vídeo e o ONVIF passam pela rede local sem criptografia, que é como a maioria dessas câmeras funciona. Não abra as portas da câmera para a internet; para ver de fora, use uma VPN.
 - Ao falar pela câmera, a senha vai pela rede com uma proteção fraca, a única que o protocolo dessas câmeras aceita.
 - Troque a senha de fábrica das câmeras.
@@ -115,4 +158,4 @@ Ele é feito com o [WiX Toolset 5](https://wixtoolset.org), baixado sozinho na p
 
 Copyright (C) 2026 ryan-ofc. Distribuído sob a [GNU GPL 3.0](LICENSE), sem garantia: você pode usar, modificar e redistribuir, e quem distribuir uma versão modificada precisa oferecer o código dela sob a mesma licença.
 
-O vídeo é lido com [OpenCvSharp](https://github.com/shimat/opencvsharp) e [OpenCV](https://opencv.org) (Apache 2.0), que incluem o [FFmpeg](https://ffmpeg.org) (LGPL 2.1). Os ícones são do [Feather](https://feathericons.com) (MIT). A lista completa, com as licenças, está em [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+No Windows, o vídeo é lido com [OpenCvSharp](https://github.com/shimat/opencvsharp) e [OpenCV](https://opencv.org) (Apache 2.0), que incluem o [FFmpeg](https://ffmpeg.org) (LGPL 2.1). No Android, com o [LibVLC](https://www.videolan.org/vlc/libvlc.html) e o LibVLCSharp (LGPL 2.1), em um app feito com [.NET MAUI](https://github.com/dotnet/maui) (MIT). Os ícones são do [Feather](https://feathericons.com) (MIT). A lista completa do app do Windows, com as licenças, está em [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

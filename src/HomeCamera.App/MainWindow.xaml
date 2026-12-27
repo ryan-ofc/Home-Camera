@@ -1,0 +1,32 @@
+<Window x:Class="HomeCamera.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:HomeCamera.App"
+        Title="Home Camera" Width="1280" Height="700" MinWidth="820" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <DockPanel Margin="10">
+        <DockPanel DockPanel.Dock="Top" Margin="6,0,6,8" LastChildFill="False">
+            <TextBlock Text="Painel de monitoramento" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button DockPanel.Dock="Right" Content="_Adicionar câmera" Click="AddButton_Click" />
+        </DockPanel>
+
+        <local:DevicePanel x:Name="Devices" DockPanel.Dock="Right" Width="290" Margin="6,6,6,6" />
+
+        <Grid>
+            <UniformGrid x:Name="TilesGrid" />
+
+            <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Nenhuma câmera cadastrada" FontSize="18" HorizontalAlignment="Center" />
+                <TextBlock Text="Você vai precisar do usuário e da senha da câmera."
+                           Opacity="0.7" Margin="0,6,0,16" HorizontalAlignment="Center" />
+                <Button Content="Localizar câmeras na rede" HorizontalAlignment="Center" Click="FindButton_Click" />
+                <Button Content="Adicionar pelo IP" HorizontalAlignment="Center" Margin="0,8,0,0" Click="AddButton_Click" />
+            </StackPanel>
+
+            <TextBlock x:Name="AllHiddenText" Text="Nenhuma câmera no layout. Clique na engrenagem de um dispositivo e em Habilitar."
+                       TextWrapping="Wrap" TextAlignment="Center" Margin="16"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Grid>
+    </DockPanel>
+</Window>

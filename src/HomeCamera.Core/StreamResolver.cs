@@ -11,7 +11,8 @@ public enum StreamQuality
 
 /// <summary>O vídeo a abrir.</summary>
 /// <param name="HasOtherQuality">Se a câmera tem mais de uma qualidade para escolher.</param>
-public sealed record ResolvedStream(Uri Uri, bool HasOtherQuality);
+/// <param name="MoveProfile">O perfil a usar nos comandos de movimento, ou null se a câmera não se move.</param>
+public sealed record ResolvedStream(Uri Uri, bool HasOtherQuality, string? MoveProfile = null);
 
 /// <summary>Descobre qual URL RTSP abrir para uma câmera.</summary>
 public static class StreamResolver
@@ -24,7 +25,11 @@ public static class StreamResolver
 
         using var onvif = new OnvifClient(camera.Host, camera.OnvifPort, credentials);
         var streams = await onvif.GetStreamsAsync(ct);
-        return new ResolvedStream(Choose(streams, quality).Uri, HasQualities(streams));
+        var stream = Choose(streams, quality);
+
+        // Há câmeras que só ligam o movimento a um dos perfis.
+        var moveProfile = stream.MoveProfile ?? streams.FirstOrDefault(s => s.MoveProfile is not null)?.MoveProfile;
+        return new ResolvedStream(stream.Uri, HasQualities(streams), moveProfile);
     }
 
     /// <summary>Se a menor e a maior qualidade são vídeos diferentes. Há câmeras que só têm um.</summary>

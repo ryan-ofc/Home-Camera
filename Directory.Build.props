@@ -2,7 +2,7 @@
 
   <!-- Vale para o app e para o instalador. Ao publicar uma versão nova, só isto muda. -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.2.0</Version>
     <Product>Home Camera</Product>
     <Company>ryan-ofc</Company>
     <Copyright>Copyright (C) 2026 ryan-ofc. GNU GPL 3.0</Copyright>

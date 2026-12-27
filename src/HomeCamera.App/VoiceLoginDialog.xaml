@@ -1,0 +1,32 @@
+<Window x:Class="HomeCamera.App.VoiceLoginDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Login de voz" Width="440" SizeToContent="Height"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <TextBlock Text="Não tente várias senhas seguidas: a câmera pode bloquear o acesso por um tempo."
+                   Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="_Usuário" Target="{Binding ElementName=UserBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="UserBox" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="_Senha" Target="{Binding ElementName=SecretBox}" Padding="0,0,0,4" />
+                <PasswordBox x:Name="SecretBox" />
+            </StackPanel>
+        </Grid>
+
+        <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Right" Content="_Falar" IsDefault="True" Margin="8,0,0,0" Click="TalkButton_Click" />
+            <Button DockPanel.Dock="Right" Content="Cancelar" IsCancel="True" />
+        </DockPanel>
+    </StackPanel>
+</Window>

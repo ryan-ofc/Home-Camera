@@ -14,10 +14,11 @@ public class CameraException(string message, Exception? inner = null) : Exceptio
 public sealed class CameraAuthException() : CameraException("A câmera recusou o usuário ou a senha.");
 
 /// <summary>Um perfil de vídeo da câmera. A resolução é 0 quando a câmera não informa.</summary>
-public sealed record CameraStream(Uri Uri, int Width, int Height);
+/// <param name="MoveProfile">O perfil a usar nos comandos de movimento, ou null se a câmera não se move.</param>
+public sealed record CameraStream(Uri Uri, int Width, int Height, string? MoveProfile = null);
 
 /// <summary>
-/// Cliente ONVIF mínimo: descobre as URLs RTSP da câmera.
+/// Cliente ONVIF mínimo: descobre as URLs RTSP da câmera, move e reinicia.
 /// Autentica com WS-Security UsernameToken (PasswordDigest).
 /// </summary>
 public sealed class OnvifClient : IDisposable
@@ -25,6 +26,7 @@ public sealed class OnvifClient : IDisposable
     private static readonly XNamespace Soap = "http://www.w3.org/2003/05/soap-envelope";
     private static readonly XNamespace Device = "http://www.onvif.org/ver10/device/wsdl";
     private static readonly XNamespace Media = "http://www.onvif.org/ver10/media/wsdl";
+    private static readonly XNamespace Ptz = "http://www.onvif.org/ver20/ptz/wsdl";
     private static readonly XNamespace Schema = "http://www.onvif.org/ver10/schema";
     private static readonly XNamespace Wsse = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd";
     private static readonly XNamespace Wsu = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd";
@@ -36,6 +38,8 @@ public sealed class OnvifClient : IDisposable
     private readonly Uri _deviceEndpoint;
     private readonly CameraCredentials _credentials;
     private TimeSpan _clockOffset;
+    private Uri? _moveEndpoint;
+    private bool _pansBackwards;
 
     public OnvifClient(string host, int port, CameraCredentials credentials, HttpMessageHandler? handler = null)
     {
@@ -47,7 +51,7 @@ public sealed class OnvifClient : IDisposable
     public async Task<IReadOnlyList<CameraStream>> GetStreamsAsync(CancellationToken ct = default)
     {
         _clockOffset = await GetClockOffsetAsync(ct);
-        var mediaEndpoint = await GetMediaEndpointAsync(ct);
+        var mediaEndpoint = await GetEndpointAsync("Media", ct);
 
         var profiles = await SendAsync(mediaEndpoint, new XElement(Media + "GetProfiles"), authenticate: true, ct);
         var streams = new List<CameraStream>();
@@ -70,11 +74,70 @@ public sealed class OnvifClient : IDisposable
             {
                 var resolution = Named(profile, "VideoEncoderConfiguration").Elements()
                     .FirstOrDefault(e => e.Name.LocalName == "Resolution");
-                streams.Add(new CameraStream(uri, ReadInt(resolution, "Width"), ReadInt(resolution, "Height")));
+                var canMove = Named(profile, "PTZConfiguration").Any();
+                streams.Add(new CameraStream(
+                    uri, ReadInt(resolution, "Width"), ReadInt(resolution, "Height"), canMove ? token : null));
             }
         }
 
         return streams;
+    }
+
+    /// <summary>Descobre o que os comandos de movimento precisam. Deve ser chamado antes deles.</summary>
+    public async Task PrepareMoveAsync(CancellationToken ct = default)
+    {
+        _clockOffset = await GetClockOffsetAsync(ct);
+        _moveEndpoint = await GetEndpointAsync("PTZ", ct);
+        _pansBackwards = PansBackwards(await GetModelAsync(ct));
+    }
+
+    // As câmeras da Xiongmai (modelos "XM...") viram para a esquerda quando recebem direita, e não avisam disso.
+    private static bool PansBackwards(string model) => model.StartsWith("XM", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<string> GetModelAsync(CancellationToken ct)
+    {
+        try
+        {
+            var response = await SendAsync(
+                _deviceEndpoint, new XElement(Device + "GetDeviceInformation"), authenticate: true, ct);
+            return Named(response, "Model").FirstOrDefault()?.Value.Trim() ?? "";
+        }
+        catch (Exception ex) when (IsUnsupported(ex))
+        {
+            return "";
+        }
+    }
+
+    /// <summary>Começa a girar. A câmera só para com <see cref="StopAsync"/> ou depois de um tempo definido por ela.</summary>
+    /// <param name="pan">De -1 (esquerda) a 1 (direita).</param>
+    /// <param name="tilt">De -1 (baixo) a 1 (cima).</param>
+    public Task MoveAsync(string profile, double pan, double tilt, CancellationToken ct = default) =>
+        SendMoveAsync(
+            new XElement(Ptz + "ContinuousMove",
+                new XElement(Ptz + "ProfileToken", profile),
+                new XElement(Ptz + "Velocity",
+                    new XElement(Schema + "PanTilt", new XAttribute("x", _pansBackwards ? 0 - pan : pan), new XAttribute("y", tilt)))),
+            ct);
+
+    public Task StopAsync(string profile, CancellationToken ct = default) =>
+        SendMoveAsync(
+            new XElement(Ptz + "Stop",
+                new XElement(Ptz + "ProfileToken", profile),
+                new XElement(Ptz + "PanTilt", true),
+                new XElement(Ptz + "Zoom", true)),
+            ct);
+
+    private async Task SendMoveAsync(XElement operation, CancellationToken ct)
+    {
+        try
+        {
+            await SendAsync(_moveEndpoint ?? _deviceEndpoint, operation, authenticate: true, ct);
+        }
+        catch (CameraException ex) when (IsUnsupported(ex))
+        {
+            throw new CameraException(
+                "A câmera recusou o movimento. Ela pode não ser motorizada, ou o usuário pode não ter permissão.");
+        }
     }
 
     /// <summary>Se quem atende neste endereço fala ONVIF. Usa a única operação que não pede login.</summary>
@@ -135,16 +198,16 @@ public sealed class OnvifClient : IDisposable
         }
     }
 
-    // Algumas câmeras atendem mídia em outro caminho. As que não informam usam o mesmo endereço.
-    private async Task<Uri> GetMediaEndpointAsync(CancellationToken ct)
+    // Algumas câmeras atendem cada serviço em outro caminho. As que não informam usam o mesmo endereço.
+    private async Task<Uri> GetEndpointAsync(string service, CancellationToken ct)
     {
         try
         {
             var response = await SendAsync(_deviceEndpoint,
-                new XElement(Device + "GetCapabilities", new XElement(Device + "Category", "Media")),
+                new XElement(Device + "GetCapabilities", new XElement(Device + "Category", service)),
                 authenticate: true, ct);
 
-            var address = Named(response, "Media").Elements().FirstOrDefault(e => e.Name.LocalName == "XAddr")?.Value;
+            var address = Named(response, service).Elements().FirstOrDefault(e => e.Name.LocalName == "XAddr")?.Value;
             if (!Uri.TryCreate(address?.Trim(), UriKind.Absolute, out var uri))
                 return _deviceEndpoint;
 

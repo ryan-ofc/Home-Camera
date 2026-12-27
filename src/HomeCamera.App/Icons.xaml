@@ -1,0 +1,49 @@
+<!--
+    Ícones SVG do Feather (https://feathericons.com), em uma grade de 24x24.
+    Copyright (c) 2013-2023 Cole Bemis. Licença MIT: https://github.com/feathericons/feather/blob/main/LICENSE
+    O WPF não abre arquivos .svg, mas entende o mesmo formato de traçado (o atributo "d" do SVG).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Geometry x:Key="SettingsIcon">M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z</Geometry>
+    <Geometry x:Key="SearchIcon">M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z M21 21l-4.35-4.35</Geometry>
+    <Geometry x:Key="RestartIcon">M23 4v6h-6 M20.49 15a9 9 0 1 1-2.12-9.36L23 10</Geometry>
+    <Geometry x:Key="ShowIcon">M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z</Geometry>
+    <Geometry x:Key="HideIcon">M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94 M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19 M14.12 14.12a3 3 0 1 1-4.24-4.24 M1 1L23 23</Geometry>
+    <Geometry x:Key="RemoveIcon">M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M10 11v6 M14 11v6</Geometry>
+    <Geometry x:Key="PhotoIcon">M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z</Geometry>
+    <Geometry x:Key="RecordIcon">M23 7l-7 5 7 5V7z M3 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z</Geometry>
+    <Geometry x:Key="StopIcon">M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z M8 8h8v8H8z</Geometry>
+    <Geometry x:Key="SoundOnIcon">M11 5L6 9H2v6h4l5 4V5z M19.07 4.93a10 10 0 0 1 0 14.14 M15.54 8.46a5 5 0 0 1 0 7.07</Geometry>
+    <Geometry x:Key="SoundOffIcon">M11 5L6 9H2v6h4l5 4V5z M23 9l-6 6 M17 9l6 6</Geometry>
+    <Geometry x:Key="TalkOnIcon">M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8</Geometry>
+    <Geometry x:Key="TalkOffIcon">M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v4 M8 23h8 M18 2l5 5 M23 2l-5 5</Geometry>
+    <Geometry x:Key="ConfigureIcon">M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6</Geometry>
+
+    <!-- O ícone "move" do Feather, dividido em quatro para destacar uma seta por vez. Em uma grade de 20x20. -->
+    <Geometry x:Key="MoveLeftIcon">M3 7l-3 3 3 3 M0 10h10</Geometry>
+    <Geometry x:Key="MoveUpIcon">M7 3l3-3 3 3 M10 0v10</Geometry>
+    <Geometry x:Key="MoveRightIcon">M17 7l3 3-3 3 M20 10H10</Geometry>
+    <Geometry x:Key="MoveDownIcon">M7 17l3 3 3-3 M10 20V10</Geometry>
+
+    <!-- Anel de espera: o trilho e o arco que gira sobre ele. Também deste projeto. -->
+    <Geometry x:Key="SpinnerTrackIcon">M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z</Geometry>
+    <Geometry x:Key="SpinnerArcIcon">M12 3a9 9 0 0 1 9 9</Geometry>
+
+    <!-- Qualidade do vídeo. Estes três são deste projeto, no mesmo estilo. -->
+    <Geometry x:Key="QualitySdIcon">M4 2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M10.5 7H8a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3H6.5 M14 7v6h1.5a3 3 0 0 0 0-6z</Geometry>
+    <Geometry x:Key="QualityHdIcon">M4 2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M6.5 7v6 M10.5 7v6 M6.5 10h4 M14 7v6h1.5a3 3 0 0 0 0-6z</Geometry>
+    <Geometry x:Key="QualityUhdIcon">M4 2h24a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M6.5 7v4a2 2 0 0 0 4 0V7 M14 7v6 M18 7v6 M14 10h4 M21.5 7v6h1.5a3 3 0 0 0 0-6z</Geometry>
+
+    <!-- Usa a cor do texto do botão em volta, então acompanha o tema claro ou escuro. -->
+    <Style x:Key="Icon" TargetType="Path">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap" Value="Round" />
+        <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" />
+    </Style>
+</ResourceDictionary>

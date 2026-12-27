@@ -1,0 +1,205 @@
+<UserControl x:Class="HomeCamera.App.CameraTile"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:HomeCamera.App"
+             MinWidth="280" MinHeight="180" Margin="6"
+             MouseEnter="Tile_MouseEnter" MouseLeave="Tile_MouseLeave">
+    <UserControl.Resources>
+        <!-- Botão da barra: só o ícone, claro sobre o fundo escuro em qualquer tema. -->
+        <Style x:Key="BarButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="{TemplateBinding Background}" CornerRadius="4" Padding="8,6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#33FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Com o mouse sobre o botão, só a seta que vai ser usada fica forte. -->
+        <Style x:Key="MoveArrow" TargetType="Path" BasedOn="{StaticResource Icon}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="None" />
+            <Setter Property="Opacity" Value="0.35" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Aim, ElementName=MoveButton}" Value="None">
+                    <Setter Property="Opacity" Value="1" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SpinnerPart" TargetType="Path">
+            <Setter Property="StrokeThickness" Value="2" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+        </Style>
+
+        <!-- Só anima enquanto aparece, para não gastar processador com o vídeo no ar. -->
+        <Style x:Key="SpinnerArc" TargetType="Path" BasedOn="{StaticResource SpinnerPart}">
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <RotateTransform CenterX="12" CenterY="12" />
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsVisible" Value="True">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard x:Name="Spin">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="(Path.RenderTransform).(RotateTransform.Angle)"
+                                                 From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever" />
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
+                    <Trigger.ExitActions>
+                        <StopStoryboard BeginStoryboardName="Spin" />
+                    </Trigger.ExitActions>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid ClipToBounds="True">
+        <Grid Background="Black" MouseLeftButtonDown="Video_MouseLeftButtonDown">
+            <Image x:Name="VideoImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear" />
+
+            <!-- Conectando: escurece um pouco a última imagem e gira um anel por cima. -->
+            <Grid x:Name="Spinner" Background="#59000000" Visibility="Collapsed">
+                <Viewbox Width="56" Height="56">
+                    <Grid Width="24" Height="24">
+                        <Path Style="{StaticResource SpinnerPart}" Data="{StaticResource SpinnerTrackIcon}" Stroke="#40FFFFFF" />
+                        <Path Style="{StaticResource SpinnerArc}" Data="{StaticResource SpinnerArcIcon}" Stroke="#D9FFFFFF" />
+                    </Grid>
+                </Viewbox>
+            </Grid>
+
+            <Border Background="#99000000" CornerRadius="4" Padding="8,3" Margin="10"
+                    HorizontalAlignment="Left" VerticalAlignment="Top">
+                <TextBlock x:Name="NameText" Foreground="White" TextTrimming="CharacterEllipsis" />
+            </Border>
+
+            <!-- Fica visível mesmo com a barra escondida, para ninguém esquecer que está gravando ou com o microfone aberto. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10">
+                <Border x:Name="TalkBadge" Background="#99000000" CornerRadius="4" Padding="8,3" Margin="0,0,6,0"
+                        Visibility="Collapsed">
+                    <TextBlock x:Name="TalkText" Foreground="White" AutomationProperties.LiveSetting="Polite" />
+                </Border>
+                <Border x:Name="RecordingBadge" Background="#99000000" CornerRadius="4" Padding="8,3" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="10" Height="10" Fill="Red" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="RecordingTime" Foreground="White" AutomationProperties.Name="Tempo gravado" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border x:Name="MessagePanel" Background="#CC000000" Padding="16,10" CornerRadius="6" Margin="16"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="MessageText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
+            </Border>
+        </Grid>
+
+        <!-- Clarão da foto. -->
+        <Border x:Name="Flash" Background="White" Opacity="0" IsHitTestVisible="False" />
+
+        <Button x:Name="Notice" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="10,0,10,54"
+                Style="{StaticResource BarButton}" Background="#CC000000" Visibility="Collapsed" Click="Notice_Click">
+            <TextBlock x:Name="NoticeText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" />
+        </Button>
+
+        <!-- Fica abaixo da borda e sobe quando o mouse entra no quadro. -->
+        <Border x:Name="Bar" VerticalAlignment="Bottom" Height="44" Background="#B31A1A1A" Padding="6,0"
+                IsKeyboardFocusWithinChanged="Bar_IsKeyboardFocusWithinChanged">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="BarSlide" Y="44" />
+            </Border.RenderTransform>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <!-- Só nas câmeras motorizadas. -->
+                <local:MoveButton x:Name="MoveButton" Style="{StaticResource BarButton}" Margin="0,0,6,0"
+                                  Visibility="Collapsed" Moved="MoveButton_Moved">
+                    <Grid>
+                        <Path Data="{StaticResource MoveLeftIcon}">
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource MoveArrow}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Aim, ElementName=MoveButton}" Value="Left">
+                                            <Setter Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <Path Data="{StaticResource MoveUpIcon}">
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource MoveArrow}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Aim, ElementName=MoveButton}" Value="Up">
+                                            <Setter Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <Path Data="{StaticResource MoveRightIcon}">
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource MoveArrow}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Aim, ElementName=MoveButton}" Value="Right">
+                                            <Setter Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                        <Path Data="{StaticResource MoveDownIcon}">
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource MoveArrow}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Aim, ElementName=MoveButton}" Value="Down">
+                                            <Setter Property="Opacity" Value="1" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Grid>
+                </local:MoveButton>
+                <Button x:Name="TalkButton" Style="{StaticResource BarButton}" Margin="0,0,6,0" Click="TalkButton_Click">
+                    <!-- Largura fixa: o X deixa o ícone mais largo, e os outros botões não devem se mexer. -->
+                    <Grid Width="18">
+                        <Path x:Name="TalkIcon" Style="{StaticResource Icon}" Width="Auto" Height="20"
+                              HorizontalAlignment="Left" />
+                    </Grid>
+                </Button>
+                <Button x:Name="SoundButton" Style="{StaticResource BarButton}" Margin="0,0,6,0" Click="SoundButton_Click">
+                    <Path x:Name="SoundIcon" Style="{StaticResource Icon}" Width="Auto" Height="20" />
+                </Button>
+                <Button x:Name="RecordButton" Style="{StaticResource BarButton}" Margin="0,0,6,0" Click="RecordButton_Click">
+                    <Path x:Name="RecordButtonIcon" Style="{StaticResource Icon}" Width="Auto" Height="20" />
+                </Button>
+                <Button x:Name="PhotoButton" Style="{StaticResource BarButton}" Click="PhotoButton_Click">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource PhotoIcon}" Width="Auto" Height="20" />
+                </Button>
+                <Button x:Name="QualityButton" Style="{StaticResource BarButton}" Margin="6,0,0,0"
+                        Click="QualityButton_Click">
+                    <Path x:Name="QualityIcon" Style="{StaticResource Icon}" Width="Auto" Height="20" />
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

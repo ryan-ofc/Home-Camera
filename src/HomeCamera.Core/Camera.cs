@@ -9,6 +9,8 @@ namespace HomeCamera.Core;
 /// <param name="RtspUrl">Opcional. Quando preenchida, o ONVIF é ignorado e esta URL é usada direto.</param>
 /// <param name="ShowInLayout">Se a câmera aparece na grade. Fora dela, continua salva e na lista de dispositivos.</param>
 /// <param name="DeviceId">Identificação do aparelho, usada para reconhecê-lo quando o IP muda. Null se desconhecida.</param>
+/// <param name="InvertPan">Troca esquerda e direita, para as câmeras que giram ao contrário e que o app não reconhece sozinho.</param>
+/// <param name="InvertTilt">Troca cima e baixo, por exemplo para uma câmera instalada de cabeça para baixo.</param>
 public sealed record Camera(
     Guid Id,
     string Name,
@@ -17,7 +19,9 @@ public sealed record Camera(
     string Username = "",
     string? RtspUrl = null,
     bool ShowInLayout = true,
-    string? DeviceId = null)
+    string? DeviceId = null,
+    bool InvertPan = false,
+    bool InvertTilt = false)
 {
     public const int DefaultOnvifPort = 8899;
 

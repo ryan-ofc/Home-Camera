@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>HomeCamera</AssemblyName>
+    <RootNamespace>HomeCamera.App</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\..\logo.ico</ApplicationIcon>
+    <!-- O OpenCV só vem compilado para 64 bits. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyTitle>Home Camera</AssemblyTitle>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCamera.Core\HomeCamera.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.14.0.20261127" />
+  </ItemGroup>
+
+  <!-- As licenças acompanham o app em qualquer forma de distribuição. -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="licencas\LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="licencas\THIRD-PARTY-NOTICES.txt"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CopyDotnetNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <DotnetPack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Copy SourceFiles="%(DotnetPack.PackageDirectory)\LICENSE.TXT" DestinationFiles="$(PublishDir)licencas\LICENCA-DOTNET.txt" />
+    <Copy SourceFiles="%(DotnetPack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)licencas\AVISOS-DOTNET.txt" />
+  </Target>
+
+</Project>

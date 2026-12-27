@@ -1,0 +1,69 @@
+<Window x:Class="HomeCamera.App.CameraDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Adicionar câmera" Width="460" SizeToContent="Height"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <Label Content="_Nome" Target="{Binding ElementName=NameBox}" Padding="0,0,0,4" />
+        <TextBox x:Name="NameBox" Margin="0,0,0,12" />
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="_IP da câmera" Target="{Binding ElementName=HostBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="HostBox" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="_Porta ONVIF" Target="{Binding ElementName=PortBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="PortBox" ToolTip="Costuma ser 8899, 80 ou 8000, conforme o fabricante." />
+            </StackPanel>
+        </Grid>
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="_Usuário" Target="{Binding ElementName=UserBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="UserBox" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="_Senha" Target="{Binding ElementName=SecretBox}" Padding="0,0,0,4" />
+                <PasswordBox x:Name="SecretBox" />
+            </StackPanel>
+        </Grid>
+        <TextBlock x:Name="KeepPasswordHint" Text="Deixe a senha em branco para manter a atual."
+                   Opacity="0.7" Margin="0,-6,0,12" Visibility="Collapsed" />
+
+        <StackPanel x:Name="MovePanel" Margin="0,4,0,16" Visibility="Collapsed">
+            <TextBlock Text="Movimento" FontWeight="SemiBold" />
+            <TextBlock Text="Inverta o eixo em que a câmera vira para o lado contrário da seta." Opacity="0.7"
+                       TextWrapping="Wrap" Margin="0,2,0,6" />
+            <CheckBox x:Name="InvertPanBox" Content="Inverter eixo _X (esquerda e direita)" />
+            <CheckBox x:Name="InvertTiltBox" Content="Inverter eixo _Y (cima e baixo)" />
+        </StackPanel>
+
+        <Expander x:Name="AdvancedExpander" Header="Câmera sem ONVIF" Margin="0,0,0,12">
+            <StackPanel Margin="4,8,4,4">
+                <Label Content="URL _RTSP" Target="{Binding ElementName=RtspBox}" Padding="0,0,0,4" />
+                <TextBox x:Name="RtspBox" />
+                <TextBlock Text="Se preenchida, substitui o IP e a porta acima. Não coloque a senha na URL."
+                           Opacity="0.7" TextWrapping="Wrap" Margin="0,6,0,0" />
+            </StackPanel>
+        </Expander>
+
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" MinHeight="36" Margin="0,0,0,8" />
+
+        <DockPanel LastChildFill="False">
+            <Button x:Name="TestButton" Content="_Testar conexão" Click="TestButton_Click" />
+            <Button DockPanel.Dock="Right" Content="Sa_lvar" IsDefault="True" Margin="8,0,0,0" Click="SaveButton_Click" />
+            <Button DockPanel.Dock="Right" Content="Cancelar" IsCancel="True" />
+        </DockPanel>
+    </StackPanel>
+</Window>

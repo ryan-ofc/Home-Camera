@@ -1,21 +1,11 @@
-using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using System.Xml.Linq;
 using HomeCamera.Core;
 
 namespace HomeCamera.Tests;
 
 public class OnvifClientTests
 {
-    private const string Profiles =
-        """
-        <m:GetProfilesResponse>
-          <m:Profiles token="main"><t:VideoEncoderConfiguration><t:Resolution><t:Width>1920</t:Width><t:Height>1080</t:Height></t:Resolution></t:VideoEncoderConfiguration></m:Profiles>
-          <m:Profiles token="sub" />
-        </m:GetProfilesResponse>
-        """;
-
     private const string AuthFault =
         "<s:Fault><s:Code><s:Subcode><s:Value>ter:NotAuthorized</s:Value></s:Subcode></s:Code></s:Fault>";
 
@@ -29,6 +19,22 @@ public class OnvifClientTests
         Assert.Equal(
             [new(new Uri("rtsp://camera/main"), 1920, 1080), new(new Uri("rtsp://camera/sub"), 0, 0)],
             streams);
+    }
+
+    [Fact]
+    public async Task GetStreams_TellsWhichProfilesMove()
+    {
+        var camera = new FakeCamera
+        {
+            ["GetProfiles"] =
+                """
+                <m:GetProfilesResponse>
+                  <m:Profiles token="main" /><m:Profiles token="sub"><t:PTZConfiguration token="ptz" /></m:Profiles>
+                </m:GetProfilesResponse>
+                """
+        };
+
+        Assert.Equal([null, "sub"], (await GetStreamsAsync(camera)).Select(s => s.MoveProfile));
     }
 
     [Fact]
@@ -138,43 +144,5 @@ public class OnvifClientTests
     {
         using var client = new OnvifClient("192.168.0.10", 8899, new("admin", "segredo"), camera);
         return await client.GetStreamsAsync();
-    }
-
-    /// <summary>Responde por operação. As que não têm resposta definida voltam com erro, como em câmeras simples.</summary>
-    private sealed class FakeCamera : HttpMessageHandler
-    {
-        private readonly Dictionary<string, string> _responses = new() { ["GetProfiles"] = Profiles };
-
-        public Dictionary<string, (Uri Uri, XElement Body)> Requests { get; } = [];
-
-        public bool Offline { get; init; }
-
-        public string? DropsOn { get; init; }
-
-        public string this[string operation]
-        {
-            set => _responses[operation] = value;
-        }
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        {
-            var body = XElement.Parse(await request.Content!.ReadAsStringAsync(ct));
-            var operation = body.Elements().Last().Elements().Single();
-            var name = operation.Name.LocalName;
-            Requests[name] = (request.RequestUri!, body);
-
-            if (Offline || name == DropsOn)
-                throw new HttpRequestException("recusada");
-
-            var response = name == "GetStreamUri"
-                ? $"<m:GetStreamUriResponse><t:Uri>rtsp://camera/{operation.Elements().Last().Value}</t:Uri></m:GetStreamUriResponse>"
-                : _responses.GetValueOrDefault(name);
-
-            return new HttpResponseMessage(response is null ? HttpStatusCode.InternalServerError : HttpStatusCode.OK)
-            {
-                Content = new StringContent(
-                    $"""<s:Envelope xmlns:s="s" xmlns:m="m" xmlns:d="d" xmlns:t="t"><s:Body>{response}</s:Body></s:Envelope>""")
-            };
-        }
     }
 }

@@ -11,15 +11,14 @@ Aplicativo gratuito e de código aberto para ver suas câmeras de segurança no 
 - Grava vídeos em MP4 com o som da câmera (G.711 ou AAC), na mesma pasta das fotos e na qualidade que está na tela. Se a câmera cair, a gravação continua quando ela voltar. Uma hora ocupa perto de 0,5 GB na qualidade mínima e de 2 a 3 GB em HD.
 - Toca o som da câmera ao vivo, pelo botão de alto-falante. Todas começam mudas.
 - Fala pela câmera com o microfone do PC. Por enquanto, só nas câmeras dos aplicativos iCSee e XMEye. Se o login de voz for diferente do login do vídeo, o app pede na primeira vez.
+- Vira as câmeras motorizadas, pelo botão de setas da barra que aparece ao passar o mouse sobre o vídeo. Elas giram devagar, para dar tempo de acertar a posição. Segure a seta do lado desejado para girar e solte para parar; sem soltar, dá para arrastar e mudar de lado. Só funciona por ONVIF, e algumas câmeras fixas anunciam esse recurso sem ter motor: nelas o botão aparece, mas nada acontece. O app já corrige as câmeras da Xiongmai, que giram ao contrário do padrão. Se outra câmera virar para o lado contrário, abra **Configurar** na engrenagem dela e inverta o eixo X (esquerda e direita) ou o Y (cima e baixo); vale só para aquela câmera.
 - Troca a qualidade de cada vídeo. O botão fica na barra que aparece ao passar o mouse sobre ele. Todas começam na mínima, para pesar menos.
 - Amplia uma câmera com duplo clique, na melhor resolução. `Esc` volta para a grade.
 - Descobre o endereço do vídeo sozinho, por ONVIF. Para câmeras sem ONVIF, aceita uma URL RTSP.
-- Lista todas as câmeras salvas no painel **Dispositivos**, com pesquisa por nome ou IP. Dois cliques em uma câmera a habilitam ou desabilitam no layout. A engrenagem de cada uma permite reiniciar o aparelho, habilitar ou desabilitar no layout, remover e editar.
+- Lista todas as câmeras salvas no painel **Dispositivos**, com pesquisa por nome ou IP. Dois cliques em uma câmera a habilitam ou desabilitam no layout. A engrenagem de cada uma permite reiniciar o aparelho, habilitar ou desabilitar no layout, remover e configurar.
 - Localiza as câmeras da rede e, quando o roteador muda o IP de uma câmera salva, corrige sozinho.
 - Reconecta sozinho quando a câmera cai ou a imagem para.
 - Guarda as senhas no Gerenciador de Credenciais do Windows, nunca em arquivo.
-
-Ainda não move câmeras PTZ.
 
 ## Instalar
 
@@ -55,7 +54,7 @@ Uma câmera desabilitada não baixa vídeo: o app só confere a cada 15 segundos
 
 A busca tem duas etapas: a pergunta padrão do ONVIF (WS-Discovery) a cada IP da rede e, para as câmeras que não respondem a ela, uma conferência das portas mais usadas. Ela nunca envia usuário nem senha, e só aceita redes locais de até 1024 IPs.
 
-Enquanto uma câmera está conectada, o app guarda a identificação do aparelho. Se ela ficar 1 minuto sem responder, ele a procura e corrige o IP, desde que a identificação seja a mesma. Câmeras que não informam identificação precisam ser corrigidas em **Editar**.
+Enquanto uma câmera está conectada, o app guarda a identificação do aparelho. Se ela ficar 1 minuto sem responder, ele a procura e corrige o IP, desde que a identificação seja a mesma. Câmeras que não informam identificação precisam ser corrigidas em **Configurar**.
 
 ### Ver de fora de casa
 

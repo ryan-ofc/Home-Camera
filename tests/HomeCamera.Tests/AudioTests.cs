@@ -30,7 +30,7 @@ public class AudioTests
     [InlineData("RTP/AVP/TCP;unicast;interleaved=0-1", 0)]
     [InlineData("", 0)]
     public void Channel_IsTheOneTheCameraChose(string transport, int expected) =>
-        Assert.Equal(expected, RtspAudioClient.ReadChannel(transport));
+        Assert.Equal(expected, RtspClient.ReadChannel(transport));
 
     [Fact]
     public void Payload_SkipsHeaderExtensionAndPadding()
@@ -38,15 +38,15 @@ public class AudioTests
         byte[] plain = [0x80, 0x88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3];
         byte[] full = [0xB0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 0, 1, 9, 9, 9, 9, 1, 2, 3, 0, 2];
 
-        Assert.Equal(12..15, RtspAudioClient.FindPayload(plain, 8));
-        Assert.Equal(20..23, RtspAudioClient.FindPayload(full, 8));
-        Assert.Equal(default, RtspAudioClient.FindPayload(plain, 0));
-        Assert.Equal(default, RtspAudioClient.FindPayload(plain.AsSpan(0, 5), 8));
+        Assert.Equal(12..15, RtspClient.FindPayload(plain, 8));
+        Assert.Equal(20..23, RtspClient.FindPayload(full, 8));
+        Assert.Equal(default, RtspClient.FindPayload(plain, 0));
+        Assert.Equal(default, RtspClient.FindPayload(plain.AsSpan(0, 5), 8));
     }
 
     [Fact]
     public void Digest_MatchesTheKnownExample() =>
-        Assert.Equal("1949323746fe6a43ef61f9606e7febea", RtspAudioClient.Digest(new("Mufasa", "CircleOfLife"),
+        Assert.Equal("1949323746fe6a43ef61f9606e7febea", RtspClient.Digest(new("Mufasa", "CircleOfLife"),
             "testrealm@host.com", "dcd98b7102dd2f0e8b11d0f600bfb0c093", "GET", "/dir/index.html"));
 
     [Theory]

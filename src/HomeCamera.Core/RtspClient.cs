@@ -4,41 +4,12 @@ using System.Text;
 
 namespace HomeCamera.Core;
 
-/// <summary>O som que a câmera oferece, como descrito por ela.</summary>
-/// <param name="Codec">Nome em maiúsculas, como PCMA.</param>
-/// <param name="Control">Endereço da faixa de som, completo ou relativo.</param>
-/// <param name="Parameters">Detalhes do formato, que o AAC exige.</param>
-public sealed record AudioTrack(
-    int PayloadType, string Codec, int SampleRate, int Channels, string Control, string Parameters = "")
-{
-    /// <summary>Lê a descrição SDP. Retorna null se a câmera não tem som.</summary>
-    public static AudioTrack? Parse(string sdp)
-    {
-        var lines = sdp.Split('\n', StringSplitOptions.TrimEntries).AsEnumerable();
-        lines = lines.SkipWhile(l => !l.StartsWith("m=audio ")).ToList();
-        if (lines.FirstOrDefault()?.Split(' ') is not { Length: >= 4 } media || !int.TryParse(media[3], out var type))
-            return null;
+/// <summary>Um pacote de vídeo ou de som.</summary>
+/// <param name="Sequence">Aumenta de um em um. Um salto quer dizer que faltou pacote.</param>
+public readonly record struct RtpPacket(ReadOnlyMemory<byte> Payload, ushort Sequence);
 
-        lines = lines.Skip(1).TakeWhile(l => !l.StartsWith("m=")).ToList();
-        var control = Find(lines, "a=control:") ?? "";
-
-        // Os tipos 0 e 8 são fixos, então algumas câmeras não os descrevem.
-        var format = Find(lines, $"a=rtpmap:{type} ") ?? type switch { 0 => "PCMU/8000", 8 => "PCMA/8000", _ => "" };
-        var parts = format.Split('/');
-        if (parts.Length < 2 || !int.TryParse(parts[1], out var rate) || rate <= 0)
-            return null;
-
-        var channels = parts.Length > 2 && int.TryParse(parts[2], out var count) && count > 0 ? count : 1;
-        return new AudioTrack(type, parts[0].ToUpperInvariant(), rate, channels, control,
-            Find(lines, $"a=fmtp:{type} ") ?? "");
-    }
-
-    private static string? Find(IEnumerable<string> lines, string prefix) =>
-        lines.FirstOrDefault(l => l.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))?[prefix.Length..];
-}
-
-/// <summary>Recebe só o som de um vídeo RTSP, em uma conexão própria.</summary>
-public sealed class RtspAudioClient : IDisposable
+/// <summary>Recebe uma faixa só de um endereço RTSP, a de som ou a de vídeo, em uma conexão própria.</summary>
+public sealed class RtspClient : IDisposable
 {
     private const int DefaultPort = 554;
     private const int MaxBody = 256 * 1024;
@@ -56,26 +27,28 @@ public sealed class RtspAudioClient : IDisposable
     private int _sequence;
     private int _channel;
 
-    private RtspAudioClient(Uri uri, CameraCredentials credentials)
+    private RtspClient(Uri uri, CameraCredentials credentials)
     {
         // A senha vai no cabeçalho, nunca no endereço.
         _uri = new UriBuilder(uri) { UserName = "", Password = "" }.Uri;
         _credentials = credentials;
     }
 
-    public AudioTrack Track { get; private set; } = null!;
+    public MediaTrack Track { get; private set; } = null!;
 
-    /// <summary>Conecta e pede o som. Retorna null se a câmera não tem.</summary>
+    /// <summary>Conecta e pede a faixa. Retorna null se a câmera não a tem.</summary>
+    /// <param name="findTrack">Escolhe a faixa na descrição SDP, como <see cref="AudioTrack.Parse"/>.</param>
     /// <exception cref="IOException">A câmera recusou ou não respondeu como esperado.</exception>
     /// <exception cref="SocketException">Sem conexão.</exception>
     /// <exception cref="CameraAuthException">Usuário ou senha recusados.</exception>
-    public static async Task<RtspAudioClient?> OpenAsync(Uri uri, CameraCredentials credentials, CancellationToken ct)
+    public static async Task<RtspClient?> OpenAsync(
+        Uri uri, CameraCredentials credentials, Func<string, MediaTrack?> findTrack, CancellationToken ct)
     {
-        var client = new RtspAudioClient(uri, credentials);
+        var client = new RtspClient(uri, credentials);
 
         try
         {
-            if (await client.PlayAsync(ct))
+            if (await client.PlayAsync(findTrack, ct))
                 return client;
         }
         catch
@@ -88,14 +61,14 @@ public sealed class RtspAudioClient : IDisposable
         return null;
     }
 
-    private async Task<bool> PlayAsync(CancellationToken ct)
+    private async Task<bool> PlayAsync(Func<string, MediaTrack?> findTrack, CancellationToken ct)
     {
         await _tcp.ConnectAsync(_uri.Host, _uri.Port > 0 ? _uri.Port : DefaultPort, ct);
         _stream = new BufferedStream(_tcp.GetStream(), 16 * 1024);
 
         var target = _uri.AbsoluteUri;
         var description = await RequestAsync("DESCRIBE", target, "Accept: application/sdp\r\n", ct);
-        if (AudioTrack.Parse(description.Body) is not { } track)
+        if (findTrack(description.Body) is not { } track)
             return false;
 
         Track = track;
@@ -110,7 +83,7 @@ public sealed class RtspAudioClient : IDisposable
         return true;
     }
 
-    /// <summary>O canal em que o som vai chegar. Há câmeras que ignoram o pedido e escolhem outro.</summary>
+    /// <summary>O canal em que a faixa vai chegar. Há câmeras que ignoram o pedido e escolhem outro.</summary>
     public static int ReadChannel(string transport)
     {
         var value = transport.Split(';', StringSplitOptions.TrimEntries)
@@ -123,8 +96,8 @@ public sealed class RtspAudioClient : IDisposable
         : control is "" or "*" ? baseUri
         : baseUri.TrimEnd('/') + "/" + control;
 
-    /// <summary>Entrega cada pacote de som até a conexão cair ou ser cancelada.</summary>
-    public async Task ReadAsync(Action<ReadOnlyMemory<byte>> received, CancellationToken ct)
+    /// <summary>Entrega cada pacote até a conexão cair ou ser cancelada. Os dados só valem durante a chamada.</summary>
+    public async Task ReadAsync(Action<RtpPacket> received, CancellationToken ct)
     {
         var header = new byte[4];
         var packet = new byte[ushort.MaxValue];
@@ -147,7 +120,7 @@ public sealed class RtspAudioClient : IDisposable
 
             var payload = header[1] == _channel ? FindPayload(packet.AsSpan(0, length), Track.PayloadType) : default;
             if (!payload.Equals(default(Range)))
-                received(packet.AsMemory(payload));
+                received(new RtpPacket(packet.AsMemory(payload), (ushort)(packet[2] << 8 | packet[3])));
 
             if (DateTime.UtcNow > nextKeepAlive)
             {
@@ -196,7 +169,7 @@ public sealed class RtspAudioClient : IDisposable
 
         return response.Status == 200
             ? response
-            : throw new IOException($"A câmera recusou o som ({method}, código {response.Status}).");
+            : throw new IOException($"A câmera recusou o pedido ({method}, código {response.Status}).");
     }
 
     private async Task SendAsync(string method, string target, string headers, CancellationToken ct)

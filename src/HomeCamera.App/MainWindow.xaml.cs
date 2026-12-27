@@ -99,9 +99,9 @@ public partial class MainWindow : Window
         await Task.WhenAll(updates);
     }
 
-    private void SaveDeviceId(CameraTile tile, string deviceId)
+    private void SaveDeviceId(IWatchedCamera camera, string deviceId)
     {
-        tile.SetDeviceId(deviceId);
+        ((CameraTile)camera).SetDeviceId(deviceId);
         SaveQuietly(_tiles.Select(t => t.Camera));
     }
 

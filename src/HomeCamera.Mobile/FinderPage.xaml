@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:HomeCamera.Core;assembly=HomeCamera.Core"
+             x:Class="HomeCamera.Mobile.FinderPage" Title="Localizar câmeras">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="8">
+            <Label Text="Rede onde procurar" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry x:Name="NetworkEntry" Keyboard="Url" IsTextPredictionEnabled="False" Placeholder="192.168.0.x"
+                       SemanticProperties.Description="Rede onde procurar" />
+                <Button x:Name="SearchButton" Grid.Column="1" Text="Procurar" Clicked="SearchButton_Clicked" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" MinimumHeightRequest="32">
+                <ActivityIndicator x:Name="Spinner" WidthRequest="22" HeightRequest="22" IsVisible="False" />
+                <Label x:Name="StatusLabel" Grid.Column="1" VerticalOptions="Center" />
+            </Grid>
+            <VerticalStackLayout x:Name="Rows">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="core:FinderRow">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,8">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
+                                <Label Text="{Binding Details}" FontSize="13" Opacity="0.7" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Adicionar" IsVisible="{Binding CanAdd}" VerticalOptions="Center"
+                                    Clicked="AddButton_Clicked" SemanticProperties.Description="{Binding AddLabel}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -15,7 +15,7 @@ using HomeCamera.Core;
 namespace HomeCamera.App;
 
 /// <summary>Quadro de uma câmera na grade: vídeo, nome, avisos e barra de ações.</summary>
-public partial class CameraTile : UserControl
+public partial class CameraTile : UserControl, IWatchedCamera
 {
     private const int UhdHeight = 2160;
     private const int PhotoQuality = 95;
@@ -522,7 +522,8 @@ public partial class CameraTile : UserControl
             try
             {
                 var (host, login) = (Camera.Address, credentials!);
-                await Task.Run(() => Talk.RunAsync(host, login, Started, talk.Token), talk.Token);
+                await Task.Run(() => Talk.RunAsync(
+                    host, login, (heard, stopped) => new Microphone(heard, stopped), Started, talk.Token), talk.Token);
             }
             catch (CameraAuthException)
             {

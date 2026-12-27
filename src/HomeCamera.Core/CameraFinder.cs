@@ -13,9 +13,10 @@ namespace HomeCamera.Core;
 public sealed record FoundCamera(string Host, int? OnvifPort, string? DeviceId);
 
 /// <summary>Procura câmeras na rede. Nunca envia usuário nem senha.</summary>
+/// <param name="findLocalAddress">Diz o endereço deste aparelho. Sem ele, vale <see cref="NetworkRange.FindLocalAddress"/>.</param>
 public sealed class CameraFinder(
     int discoveryPort = 3702, IReadOnlyList<int>? onvifPorts = null, int rtspPort = 554,
-    TimeSpan? answerTimeout = null)
+    TimeSpan? answerTimeout = null, Func<IPAddress?>? findLocalAddress = null)
 {
     private const int ParallelHosts = 64;
     private static readonly IPAddress DiscoveryGroup = IPAddress.Parse("239.255.255.250");
@@ -26,6 +27,9 @@ public sealed class CameraFinder(
     private readonly TimeSpan _answerTimeout = answerTimeout ?? TimeSpan.FromSeconds(4);
     private readonly IReadOnlyList<int> _onvifPorts = onvifPorts ?? [Camera.DefaultOnvifPort, 80, 8000, 8080, 2020];
 
+    /// <summary>O endereço deste aparelho na rede, ou null sem rede.</summary>
+    public IPAddress? FindLocalAddress() => (findLocalAddress ?? NetworkRange.FindLocalAddress)();
+
     /// <summary>
     /// Faz a pergunta padrão do ONVIF (WS-Discovery) a cada IP das redes, o que também funciona por VPN, e, se
     /// <paramref name="askLocalNetwork"/>, a todos os aparelhos da rede deste PC de uma vez.
@@ -34,7 +38,7 @@ public sealed class CameraFinder(
         IEnumerable<NetworkRange> ranges, bool askLocalNetwork, CancellationToken ct = default)
     {
         var targets = ranges.SelectMany(r => r.Hosts).Distinct().ToList();
-        return await AskAsync(targets, askLocalNetwork ? NetworkRange.FindLocalAddress() : null, stopAtFirst: false, ct);
+        return await AskAsync(targets, askLocalNetwork ? FindLocalAddress() : null, stopAtFirst: false, ct);
     }
 
     /// <summary>Pergunta a identificação da câmera que está em um endereço, ou null se ela não informar.</summary>

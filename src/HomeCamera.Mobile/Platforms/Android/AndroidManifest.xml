@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Sem backup: a chave das senhas não sai do aparelho, e o cadastro restaurado não abriria. -->
+  <application android:allowBackup="false" android:supportsRtl="true"
+               android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+  <!-- Para falar pela câmera. Só é pedida quando se toca em Falar. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+  <!-- Só o Android 8 e o 9 a exigem para salvar fotos e vídeos. -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+</manifest>

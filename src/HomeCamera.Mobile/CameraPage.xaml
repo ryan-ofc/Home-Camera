@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HomeCamera.Mobile.CameraPage" Title="Adicionar câmera">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="6">
+            <Label Text="Nome" />
+            <Entry x:Name="NameEntry" ReturnType="Next" SemanticProperties.Description="Nome" />
+
+            <Label Text="IP da câmera" Margin="0,10,0,0" />
+            <Entry x:Name="HostEntry" Keyboard="Url" IsTextPredictionEnabled="False" Placeholder="192.168.0.10"
+                   SemanticProperties.Description="IP da câmera" />
+
+            <Label Text="Porta ONVIF" Margin="0,10,0,0" />
+            <Entry x:Name="PortEntry" Keyboard="Numeric" SemanticProperties.Description="Porta ONVIF" />
+
+            <Label Text="Usuário" Margin="0,10,0,0" />
+            <Entry x:Name="UserEntry" IsTextPredictionEnabled="False" Keyboard="Plain"
+                   SemanticProperties.Description="Usuário" />
+
+            <Label Text="Senha" Margin="0,10,0,0" />
+            <Entry x:Name="PasswordEntry" IsPassword="True" SemanticProperties.Description="Senha" />
+            <Label x:Name="KeepPasswordHint" Text="Deixe em branco para manter a senha atual." Opacity="0.7"
+                   FontSize="12" IsVisible="False" />
+
+            <VerticalStackLayout x:Name="MovePanel" IsVisible="False" Margin="0,16,0,0">
+                <Label Text="Movimento" FontAttributes="Bold" />
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Text="Inverter eixo X (esquerda e direita)" VerticalOptions="Center" />
+                    <Switch x:Name="InvertPanSwitch" Grid.Column="1"
+                            SemanticProperties.Description="Inverter esquerda e direita" />
+                    <Label Text="Inverter eixo Y (cima e baixo)" Grid.Row="1" VerticalOptions="Center" />
+                    <Switch x:Name="InvertTiltSwitch" Grid.Row="1" Grid.Column="1"
+                            SemanticProperties.Description="Inverter cima e baixo" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <Label Text="URL RTSP (só para câmeras sem ONVIF)" Margin="0,16,0,0" />
+            <Entry x:Name="RtspEntry" Keyboard="Url" IsTextPredictionEnabled="False"
+                   Placeholder="rtsp://192.168.0.10:554/stream1" SemanticProperties.Description="URL RTSP" />
+
+            <Label x:Name="StatusLabel" IsVisible="False" Margin="0,8,0,0" />
+            <Button x:Name="TestButton" Text="Testar conexão" Margin="0,12,0,0" BackgroundColor="#333333"
+                    Clicked="TestButton_Clicked" />
+            <Button x:Name="SaveButton" Text="Salvar" Clicked="SaveButton_Clicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

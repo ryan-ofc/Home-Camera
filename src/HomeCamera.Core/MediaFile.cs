@@ -41,7 +41,7 @@ public static class MediaFile
     private static FileStream Create(string folder, string cameraName, DateTime time, string extension)
     {
         Directory.CreateDirectory(folder);
-        var name = $"{Clean(cameraName)} {time.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture)}";
+        var name = BuildName(cameraName, time);
 
         for (var copy = 1; ; copy++)
         {
@@ -57,6 +57,10 @@ public static class MediaFile
             }
         }
     }
+
+    /// <summary>O nome do arquivo, sem a extensão.</summary>
+    public static string BuildName(string cameraName, DateTime time) =>
+        $"{Clean(cameraName)} {time.ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture)}";
 
     // O nome da câmera é livre, mas o Windows não aceita alguns caracteres em arquivos.
     private static string Clean(string name)

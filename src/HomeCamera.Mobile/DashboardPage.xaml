@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HomeCamera.Mobile.DashboardPage" Title="Home Camera">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Dispositivos" Clicked="DevicesItem_Clicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView>
+            <Grid x:Name="Tiles" RowSpacing="4" ColumnSpacing="4" VerticalOptions="Start" />
+        </ScrollView>
+
+        <VerticalStackLayout x:Name="EmptyPanel" IsVisible="False" VerticalOptions="Center" Padding="32" Spacing="16">
+            <Label x:Name="EmptyText" HorizontalTextAlignment="Center" FontSize="16" />
+            <Button x:Name="FindButton" Text="Localizar câmeras" Clicked="FindButton_Clicked" />
+            <Button x:Name="AddButton" Text="Adicionar pelo IP" Clicked="AddButton_Clicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

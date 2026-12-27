@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:HomeCamera.Mobile"
+             x:Class="HomeCamera.Mobile.LivePage">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Configurar" Clicked="ConfigureItem_Clicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,Auto">
+        <Grid x:Name="VideoArea" BackgroundColor="Black">
+            <local:CameraView x:Name="Video" />
+            <Grid x:Name="TouchArea" BackgroundColor="Transparent"
+                  SemanticProperties.Description="Mostrar ou esconder os botões">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Video_Tapped" />
+                </Grid.GestureRecognizers>
+            </Grid>
+
+            <VerticalStackLayout Margin="12" Spacing="6" HorizontalOptions="Start" VerticalOptions="Start"
+                                 InputTransparent="True">
+                <Label x:Name="RecordingBadge" IsVisible="False" TextColor="White" BackgroundColor="#CCB00020"
+                       Padding="10,5" />
+                <Label x:Name="TalkBadge" IsVisible="False" TextColor="White" BackgroundColor="#CC2563EB" Padding="10,5" />
+            </VerticalStackLayout>
+
+            <BoxView x:Name="Flash" Color="White" Opacity="0" InputTransparent="True" />
+            <Label x:Name="NoticeLabel" IsVisible="False" TextColor="White" BackgroundColor="#CC000000" Padding="12,8"
+                   Margin="12" HorizontalOptions="Center" VerticalOptions="End" HorizontalTextAlignment="Center">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="Notice_Tapped" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+
+        <VerticalStackLayout x:Name="Controls" Grid.Row="1" VerticalOptions="Center" Padding="8" Spacing="12">
+            <FlexLayout x:Name="Bar" Wrap="Wrap" JustifyContent="SpaceEvenly">
+                <local:IconButton x:Name="PhotoButton" Clicked="PhotoButton_Clicked" />
+                <local:IconButton x:Name="RecordButton" Clicked="RecordButton_Clicked" />
+                <local:IconButton x:Name="SoundButton" Clicked="SoundButton_Clicked" />
+                <local:IconButton x:Name="TalkButton" Clicked="TalkButton_Clicked" />
+                <local:IconButton x:Name="QualityButton" Clicked="QualityButton_Clicked" />
+            </FlexLayout>
+            <local:MovePad x:Name="Pad" WidthRequest="168" HeightRequest="168" IsVisible="False"
+                           HorizontalOptions="Center"
+                           SemanticProperties.Description="Virar a câmera"
+                           SemanticProperties.Hint="Segure o lado para onde ela deve virar" />
+        </VerticalStackLayout>
+
+        <Grid x:Name="VoicePanel" IsVisible="False" Grid.RowSpan="2" Grid.ColumnSpan="2" BackgroundColor="#CC000000">
+            <ScrollView VerticalOptions="Center">
+                <VerticalStackLayout Margin="20" Padding="20" Spacing="8" BackgroundColor="#1A1A1A">
+                    <Label x:Name="VoiceText" />
+                    <Entry x:Name="VoiceUserEntry" Placeholder="Usuário" IsTextPredictionEnabled="False" />
+                    <Entry x:Name="VoicePasswordEntry" Placeholder="Senha" IsPassword="True" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Cancelar" BackgroundColor="#333333" Clicked="VoiceCancelButton_Clicked" />
+                        <Button Grid.Column="1" Text="Falar" Clicked="VoiceOkButton_Clicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:HomeCamera.Mobile"
+             x:Class="HomeCamera.Mobile.DevicesPage" Title="Dispositivos">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16,8" RowSpacing="8">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Text="Localizar" Clicked="FindButton_Clicked" />
+            <Button Grid.Column="1" Text="Adicionar pelo IP" Clicked="AddButton_Clicked" />
+        </Grid>
+
+        <SearchBar x:Name="SearchBox" Grid.Row="1" Placeholder="Nome ou IP" IsTextPredictionEnabled="False"
+                   TextChanged="SearchBox_TextChanged" />
+
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout>
+                <Label x:Name="EmptyText" IsVisible="False" Margin="0,24" HorizontalTextAlignment="Center" />
+                <VerticalStackLayout x:Name="Rows">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="local:CameraItem">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="4,12"
+                                  SemanticProperties.Description="{Binding OptionsLabel}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="Row_Tapped" />
+                                </Grid.GestureRecognizers>
+                                <Ellipse WidthRequest="12" HeightRequest="12" VerticalOptions="Center"
+                                         Fill="{Binding StatusColor}" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" />
+                                    <Label Text="{Binding AddressText}" FontSize="13" Opacity="0.7" />
+                                    <Label Text="{Binding StatusText}" FontSize="13" />
+                                    <Label Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="13"
+                                           TextColor="#F5B942" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="⋮" FontSize="24" VerticalOptions="Center" Padding="8,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

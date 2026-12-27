@@ -1,12 +1,20 @@
 using System.Net.Sockets;
-using System.Windows.Threading;
-using HomeCamera.Core;
 
-namespace HomeCamera.App;
+namespace HomeCamera.Core;
+
+/// <summary>Uma câmera salva e o estado da conexão dela.</summary>
+public interface IWatchedCamera
+{
+    Camera Camera { get; }
+
+    bool IsConnected { get; }
+
+    event EventHandler? ConnectionChanged;
+}
 
 /// <summary>
 /// Cuida para que cada câmera seja achada mesmo quando o roteador muda o IP dela: guarda a identificação do aparelho
-/// enquanto ela está conectada e a procura na rede quando some. Tudo acontece na thread da tela.
+/// enquanto ela está conectada e a procura na rede quando some. Tudo acontece na thread da tela, onde deve ser criado.
 /// </summary>
 public sealed class AddressKeeper
 {
@@ -14,57 +22,56 @@ public sealed class AddressKeeper
     private static readonly TimeSpan OfflineBeforeSearch = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan SearchInterval = TimeSpan.FromMinutes(3);
 
-    private readonly CameraFinder _finder = new();
-    private readonly Dictionary<CameraTile, DateTime> _offlineSince = [];
-    private readonly HashSet<CameraTile> _connected = [];
+    private readonly CameraFinder _finder;
+    private readonly Dictionary<IWatchedCamera, DateTime> _offlineSince = [];
+    private readonly HashSet<IWatchedCamera> _connected = [];
     private DateTime _lastSearch = DateTime.MinValue;
     private bool _isSearching;
 
-    public AddressKeeper()
+    public AddressKeeper(CameraFinder? finder = null)
     {
-        var timer = new DispatcherTimer { Interval = CheckInterval };
-        timer.Tick += (_, _) => _ = SearchMissingAsync();
-        timer.Start();
+        _finder = finder ?? new CameraFinder();
+        _ = CheckAsync();
     }
 
     /// <summary>Descobriu a identificação da câmera conectada.</summary>
-    public event Action<CameraTile, string>? Identified;
+    public event Action<IWatchedCamera, string>? Identified;
 
     /// <summary>Achou câmeras ao procurar as que sumiram.</summary>
     public event Action<IReadOnlyList<FoundCamera>>? Found;
 
-    public void Watch(CameraTile tile)
+    public void Watch(IWatchedCamera camera)
     {
-        _offlineSince[tile] = DateTime.UtcNow;
-        tile.ConnectionChanged += OnConnectionChanged;
+        _offlineSince[camera] = DateTime.UtcNow;
+        camera.ConnectionChanged += OnConnectionChanged;
     }
 
-    public void Forget(CameraTile tile)
+    public void Forget(IWatchedCamera camera)
     {
-        tile.ConnectionChanged -= OnConnectionChanged;
-        _offlineSince.Remove(tile);
-        _connected.Remove(tile);
+        camera.ConnectionChanged -= OnConnectionChanged;
+        _offlineSince.Remove(camera);
+        _connected.Remove(camera);
     }
 
     private void OnConnectionChanged(object? sender, EventArgs e)
     {
-        var tile = (CameraTile)sender!;
+        var camera = (IWatchedCamera)sender!;
 
-        if (!tile.IsConnected)
+        if (!camera.IsConnected)
         {
-            _connected.Remove(tile);
-            _offlineSince.TryAdd(tile, DateTime.UtcNow);
+            _connected.Remove(camera);
+            _offlineSince.TryAdd(camera, DateTime.UtcNow);
         }
-        else if (_connected.Add(tile))
+        else if (_connected.Add(camera))
         {
-            _offlineSince.Remove(tile);
-            _ = IdentifyAsync(tile);
+            _offlineSince.Remove(camera);
+            _ = IdentifyAsync(camera);
         }
     }
 
-    private async Task IdentifyAsync(CameraTile tile)
+    private async Task IdentifyAsync(IWatchedCamera camera)
     {
-        var address = tile.Camera.Address;
+        var address = camera.Camera.Address;
 
         string? id;
         try
@@ -77,14 +84,21 @@ public sealed class AddressKeeper
         }
 
         // A câmera pode ter sido removida ou mudada enquanto a resposta não vinha.
-        if (id is null || !_connected.Contains(tile) || tile.Camera.Address != address || tile.Camera.DeviceId == id)
+        if (id is null || !_connected.Contains(camera) || camera.Camera.Address != address || camera.Camera.DeviceId == id)
             return;
 
         // Outro aparelho responde neste IP: o roteador trocou os endereços, e a imagem é da câmera errada.
-        if (tile.Camera.DeviceId is not null)
-            await SearchAsync([tile]);
+        if (camera.Camera.DeviceId is not null)
+            await SearchAsync([camera]);
         else
-            Identified?.Invoke(tile, id);
+            Identified?.Invoke(camera, id);
+    }
+
+    private async Task CheckAsync()
+    {
+        using var timer = new PeriodicTimer(CheckInterval);
+        while (await timer.WaitForNextTickAsync())
+            await SearchMissingAsync();
     }
 
     private async Task SearchMissingAsync()
@@ -102,7 +116,7 @@ public sealed class AddressKeeper
             await SearchAsync(missing);
     }
 
-    private async Task SearchAsync(IReadOnlyList<CameraTile> tiles)
+    private async Task SearchAsync(IReadOnlyList<IWatchedCamera> cameras)
     {
         if (_isSearching)
             return;
@@ -112,8 +126,8 @@ public sealed class AddressKeeper
 
         try
         {
-            // Além da rede onde ela estava, pergunta na deste PC: a operadora pode ter mudado a faixa de IPs.
-            var networks = tiles.Select(t => NetworkRange.Around(t.Camera.Address)).OfType<NetworkRange>();
+            // Além da rede onde ela estava, pergunta na deste aparelho: a operadora pode ter mudado a faixa de IPs.
+            var networks = cameras.Select(c => NetworkRange.Around(c.Camera.Address)).OfType<NetworkRange>();
             var found = await _finder.AskAsync(networks, askLocalNetwork: true);
 
             if (found.Count > 0)

@@ -55,18 +55,18 @@ public sealed class AudioReceiver(
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(Timeout);
 
-        using var client = await RtspAudioClient.OpenAsync(uri, credentials, timeout.Token);
+        using var client = await RtspClient.OpenAsync(uri, credentials, AudioTrack.Parse, timeout.Token);
         if (client is null)
             return false;
 
-        using var decoder = (openDecoder ?? G711Decoder.TryOpen)(client.Track);
+        using var decoder = (openDecoder ?? G711Decoder.TryOpen)((AudioTrack)client.Track);
         if (decoder is null)
             return false;
 
-        await client.ReadAsync(data =>
+        await client.ReadAsync(packet =>
         {
             timeout.CancelAfter(Timeout);
-            var (samples, rate) = decoder.Decode(data.Span);
+            var (samples, rate) = decoder.Decode(packet.Payload.Span);
             if (samples.Length > 0)
                 received(samples, rate);
         }, timeout.Token);
